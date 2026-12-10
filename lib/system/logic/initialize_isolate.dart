@@ -15,8 +15,8 @@ Future<void> initializeIsolate() async {
 
   await initializeAndroidInfo();
   await initializeAppDataDirectory();
-  await initializeStorage(false);
-  await initializeSettings();
+  await initializeStorage(false, false);
+  await initializeSettings(false);
   await initializeNotifications();
   await initializeAudioSession();
   await AndroidAlarmManager.initialize();

@@ -1,0 +1,1 @@
+[{"name":"New York City","country":"United States","timezone":"America/New_York","id":42576672},{"name":"London","country":"United Kingdom","timezone":"Europe/London","id":432185436},{"name":"Paris","country":"France","timezone":"Europe/Paris","id":561686885},{"name":"Tokyo","country":"Japan","timezone":"Asia/Tokyo","id":337097121}]

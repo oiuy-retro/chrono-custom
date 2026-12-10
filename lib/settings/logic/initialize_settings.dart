@@ -1,3 +1,6 @@
+import 'package:clock_app/alarm/logic/alarm_defaults_migration.dart';
+import 'package:clock_app/theme/logic/theme_migration.dart';
+import 'package:clock_app/alarm/logic/alarm_sort_default.dart';
 import 'dart:io';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
@@ -24,6 +27,7 @@ import 'package:clock_app/timer/data/default_timer_presets.dart';
 import 'package:clock_app/timer/logic/update_timers.dart';
 import 'package:clock_app/timer/types/timer.dart';
 import 'package:clock_app/timer/types/timer_preset.dart';
+import 'package:clock_app/developer/logic/logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -52,7 +56,12 @@ Future<void> _clearSettings() async {
   AwesomeNotifications().cancelAll();
 }
 
-Future<void> initializeStorage([bool clearSettingsOnDebug = true]) async {
+/// [isMainIsolate] is false for the alarm, boot and foreground-service
+/// isolates. Only the main isolate writes settings during start-up (first
+/// launch defaults and one-time migrations), so two isolates starting at the
+/// same time cannot write the same file together.
+Future<void> initializeStorage(
+    [bool clearSettingsOnDebug = true, bool isMainIsolate = true]) async {
   await GetStorage.init();
 
   // Used to clear the preferences in case of a change in format of the data
@@ -64,6 +73,10 @@ Future<void> initializeStorage([bool clearSettingsOnDebug = true]) async {
   // }
   //
   await initList<Alarm>("alarms", []);
+  if (isMainIsolate) {
+    cleanUpTemporaryFiles();
+    await _guard('alarm sort default', initAlarmSortDefault);
+  }
   await initList<Tag>("tags", defaultTags);
   await initList<AlarmEvent>("alarm_events", []);
   await initList<ScheduleId>('schedule_ids', []);
@@ -81,13 +94,28 @@ Future<void> initializeStorage([bool clearSettingsOnDebug = true]) async {
   // await initTextFile("timers-sort-index", "0");
 }
 
-Future<void> initializeSettings() async {
+/// Runs one start-up step; a failure is logged and the app carries on with
+/// defaults instead of staying on the splash screen.
+Future<void> _guard(String what, Future<void> Function() step) async {
+  try {
+    await step();
+  } catch (e, stack) {
+    logger.e("Start-up step '$what' failed, continuing: $e\n$stack");
+  }
+}
+
+Future<void> initializeSettings([bool isMainIsolate = true]) async {
   bool? firstLaunch = GetStorage().read('first_launch');
-  if (firstLaunch == null) {
+  if (isMainIsolate && firstLaunch == null) {
     GetStorage().write('first_launch', true);
     // Save the schema to disk on first launch
-    await appSettings.save();
+    await _guard('save default settings', appSettings.save);
   }
 
+  // Does not throw: a missing, empty or damaged settings file gives defaults.
   await appSettings.load();
+  if (isMainIsolate) {
+    await _guard('theme migration', migrateThemeSettings);
+    await _guard('alarm defaults migration', migrateAlarmDefaults);
+  }
 }
