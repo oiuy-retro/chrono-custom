@@ -87,6 +87,9 @@ void main() {
         () async {
       final storage = GetStorage();
       await storage.remove(randomStartDefaultMigrationKey);
+      final marker = File(
+          '${getAppDataDirectoryPathSync()}/migration_$randomStartDefaultMigrationKey.txt');
+      if (marker.existsSync()) marker.deleteSync();
       final setting = appSettings
           .getGroup("Alarm")
           .getGroup("Default Settings")

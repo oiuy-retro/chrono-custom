@@ -2,6 +2,18 @@
 
 All changes in this custom build. Upstream changes are listed in the [upstream repository](https://github.com/vicolo-dev/chrono/releases).
 
+## 0.6.0-custom.1, versionCode 33 (pre-release 6)
+
+Fix for an app that stayed on the launch icon after an error mentioning "character 1":
+- The error text "Unexpected end of input (at character 1)" is what Dart reports when it is asked to read JSON from an empty file. Settings.txt and the list files (alarms.txt and the others) were read with no protection, and an exception at that point in start-up stopped the app before the first screen was shown, so only the launch icon remained.
+- Files are now written to a temporary file and renamed into place, so another part of the app (the alarm, boot and foreground-service processes all read the same files) can no longer read a half-written or empty file. Before, a file was emptied first and then filled.
+- A good copy of each data file is kept next to it (name plus .bak). If a file is empty or damaged, the copy is restored; if there is none, the damaged file is kept as name plus .damaged and the app uses defaults for that file. One unreadable alarm no longer hides the other alarms.
+- Every start-up step is now guarded and logged. A step that fails or takes longer than 15 seconds is skipped and the app still opens.
+- One-time migrations (alarm sort order, theme, random start default) are also recorded in a small file, and only the main process runs them and writes first-launch defaults, so processes starting together cannot overwrite each other.
+- Installing this build over the broken one does not need the app data cleared. Settings come back as defaults if Settings.txt was already emptied; alarms are kept if alarms.txt is intact.
+- versionCode raised to 33.
+- New tests that start the app from data folders saved from upstream 0.6.0, pre-release 1 and pre-release 4, and from empty, damaged and partly damaged files.
+
 ## 0.6.0-custom.1, versionCode 32 (pre-release 5)
 
 Alarm sound:

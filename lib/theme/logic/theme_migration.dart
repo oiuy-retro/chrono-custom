@@ -1,4 +1,5 @@
 import 'package:clock_app/common/utils/list_storage.dart';
+import 'package:clock_app/common/utils/migration_marker.dart';
 import 'package:clock_app/settings/data/settings_schema.dart';
 import 'package:clock_app/settings/types/setting_group.dart';
 import 'package:clock_app/theme/data/default_color_schemes.dart';
@@ -21,7 +22,7 @@ const String themeMigrationKey = "chrono_custom_theme_migrated_v1";
 ///   they can be picked in the colour scheme screens.
 Future<void> migrateThemeSettings({GetStorage? storage}) async {
   storage ??= GetStorage();
-  if (storage.read(themeMigrationKey) == true) return;
+  if (isMigrationDone(themeMigrationKey, storage)) return;
 
   final SettingGroup colors =
       appSettings.getGroup("Appearance").getGroup("Colors");
@@ -53,5 +54,5 @@ Future<void> migrateThemeSettings({GetStorage? storage}) async {
     if (changed) await saveList<ColorSchemeData>('color_schemes', schemes);
   }
 
-  await storage.write(themeMigrationKey, true);
+  await markMigrationDone(themeMigrationKey, storage);
 }

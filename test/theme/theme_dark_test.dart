@@ -37,6 +37,9 @@ void main() {
 
   setUp(() async {
     await storage.remove(themeMigrationKey);
+    final marker = File(
+        '${getAppDataDirectoryPathSync()}/migration_$themeMigrationKey.txt');
+    if (marker.existsSync()) marker.deleteSync();
   });
 
   test('Theme setting defaults to System default', () {

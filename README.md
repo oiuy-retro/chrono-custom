@@ -5,7 +5,7 @@ An Android alarm, world clock, stopwatch and timer app with an interface redesig
 > This is an unofficial custom build based on [Chrono](https://github.com/vicolo-dev/chrono) by [Vicolo and its contributors](https://github.com/vicolo-dev/chrono/graphs/contributors), licensed under the [GNU General Public License v3.0](LICENSE). It is not affiliated with or supported by the Chrono developers. Please do not report problems with this build to the upstream project. For a plain description of the original app, see [docs/ABOUT_CHRONO.md](docs/ABOUT_CHRONO.md).
 
 - Upstream base: `vicolo-dev/chrono` branch `master`, commit `9e30f243271a27e79573e2b2d3da10159419eb8e` (four commits after tag `v0.6.0`)
-- App version: `0.6.0-custom.1`, versionCode `32`
+- App version: `0.6.0-custom.1`, versionCode `33`
 - Application ID: `com.oiuyretro.chrono` (upstream is `com.vicolo.chrono`)
 - Build flavor: `prod`, release build type
 - Change history: [CHANGELOG.md](CHANGELOG.md)

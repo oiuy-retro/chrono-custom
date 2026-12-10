@@ -80,6 +80,16 @@ This replaces the earlier mix of Samsung and Apple styles.
 - `lib/alarm/screens/alarm_editor_screen.dart`: the Alarm name field is underlined with no fill.
 - `lib/l10n/app_en.arb`: `themeSetting`, `themeSettingDescription`, `themeSystemDefault`, `themeLight`, `themeDark`.
 
+## Start-up robustness (pre-release 6)
+
+- `lib/common/utils/list_storage.dart`: `saveTextFile` writes `<name>.txt.tmp-<isolate>` then renames it over the target (the file watchers re-subscribe after a rename, tested), and keeps a validated `<name>.txt.bak`. New `loadJsonTextSync(key, fallback)` retries once when it reads an empty file, then restores the `.bak`, then keeps the bad file as `.damaged` and returns the fallback. `loadList` and `loadListSync` never throw and skip single bad items. `cleanUpTemporaryFiles()` removes leftover temp files at start.
+- `lib/settings/types/setting_group.dart`: `load()` uses `loadJsonTextSync`; any failure leaves default values.
+- `lib/main.dart`: every start-up step goes through `_step`, which logs a failure and continues; plugin steps have a 15 second timeout; `runApp` is always reached. Uncaught errors are logged by `FlutterError.onError` and `PlatformDispatcher.onError`.
+- `lib/settings/logic/initialize_settings.dart` and `lib/system/logic/initialize_isolate.dart`: `isMainIsolate` flag; only the main isolate cleans up, writes first-launch settings and runs migrations.
+- New `lib/common/utils/migration_marker.dart`: one-time migrations check the GetStorage flag and a `migration_<key>.txt` file.
+- `lib/common/widgets/list/persistent_list_view.dart`: sort index read tolerates empty or bad text.
+- Tests: `test/startup/startup_upgrade_test.dart` with fixtures in `test/fixtures/upgrade/` (upstream, pre-release 1, pre-release 4).
+
 ## Phone speaker copy and random start point (pre-release 5)
 
 - New local Flutter plugin `plugins/speaker_output` (added to `pubspec.yaml` as a path dependency). It is a plugin rather than code in `MainActivity` because alarms ring in a background Flutter engine started by the alarm manager, and only plugins are registered there automatically.
@@ -104,7 +114,7 @@ How routing behaves on different Android versions:
 - `android/keystore.properties.example`: template for the signing file.
 - `android/settings.gradle`: adds `com.android.tools:r8:8.3.37` to the settings build script classpath. The D8 bundled with Android Gradle Plugin 7.4.2 fails with a NullPointerException on libraries compiled with JDK 21 (AndroidX lifecycle 2.8.x, tsbackgroundfetch 4.1.1).
 - `android/gradle.properties`: Gradle heap raised from 1.5 GB to 4 GB.
-- `pubspec.yaml`: version `0.6.0-custom.1+32`; `path_provider_platform_interface` and `plugin_platform_interface` added as dev dependencies for the screenshot test.
+- `pubspec.yaml`: version `0.6.0-custom.1+33`; `path_provider_platform_interface` and `plugin_platform_interface` added as dev dependencies for the screenshot test.
 - `.gitignore`: signing files and `test/screenshots/goldens/`.
 
 ## Tests

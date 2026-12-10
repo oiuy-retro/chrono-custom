@@ -23,9 +23,13 @@ int get timeOfDayAscendingSortIndex =>
 /// "Default" again later keeps that too, because this runs only once.
 Future<void> initAlarmSortDefault() async {
   if (textFileExistsSync(alarmSortMigrationKey)) return;
-  final bool hadNoChoice = !textFileExistsSync(alarmSortIndexKey) ||
-      loadTextFileSync(alarmSortIndexKey).trim() == "0" ||
-      loadTextFileSync(alarmSortIndexKey).trim().isEmpty;
+  String current = "";
+  try {
+    current = textFileExistsSync(alarmSortIndexKey)
+        ? loadTextFileSync(alarmSortIndexKey).trim()
+        : "";
+  } catch (_) {}
+  final bool hadNoChoice = current.isEmpty || current == "0";
   if (hadNoChoice) {
     await saveTextFile(
         alarmSortIndexKey, timeOfDayAscendingSortIndex.toString());

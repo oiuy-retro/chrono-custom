@@ -1,3 +1,4 @@
+import 'package:clock_app/common/utils/migration_marker.dart';
 import 'package:clock_app/settings/data/settings_schema.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -9,7 +10,7 @@ const String randomStartDefaultMigrationKey =
 /// already exist keep their own setting.
 Future<void> migrateAlarmDefaults({GetStorage? storage}) async {
   storage ??= GetStorage();
-  if (storage.read(randomStartDefaultMigrationKey) == true) return;
+  if (isMigrationDone(randomStartDefaultMigrationKey, storage)) return;
   appSettings
       .getGroup("Alarm")
       .getGroup("Default Settings")
@@ -18,5 +19,5 @@ Future<void> migrateAlarmDefaults({GetStorage? storage}) async {
       .getSetting("start_melody_at_random_pos")
       .setValueWithoutNotify(true);
   await appSettings.save();
-  await storage.write(randomStartDefaultMigrationKey, true);
+  await markMigrationDone(randomStartDefaultMigrationKey, storage);
 }

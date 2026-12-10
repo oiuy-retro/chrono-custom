@@ -129,8 +129,9 @@ class _PersistentListViewState<Item extends ListItem>
         saveTextFile("${widget.saveTag}-sort-index", "0");
         _initialSortIndex = 0;
       } else {
-        _initialSortIndex =
-            int.parse(loadTextFileSync("${widget.saveTag}-sort-index"));
+        _initialSortIndex = int.tryParse(
+                loadTextFileSync("${widget.saveTag}-sort-index").trim()) ??
+            0;
       }
     }
     else {

@@ -12,7 +12,6 @@ import 'package:clock_app/settings/types/setting_link.dart';
 import 'package:clock_app/settings/utils/description.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:get_storage/get_storage.dart';
 
 class SettingGroup extends SettingItem {
   final int? _version;
@@ -255,14 +254,14 @@ class SettingGroup extends SettingItem {
   }
 
   Future<void> load() async {
-    String value;
+    // Chrono Custom: a missing, empty or damaged settings file means "use the
+    // defaults"; it must never stop the app from starting.
     try {
-      value = loadTextFileSync(id);
+      final String text = loadJsonTextSync(id, "null");
+      loadValueFromJson(json.decode(text));
     } catch (e) {
-      logger.e("Error loading $id: $e");
-      value = GetStorage().read(id);
+      logger.e("Error loading $id, using defaults: $e");
     }
-    loadValueFromJson(json.decode(value));
 
     // print("################################## ${valueToJson()}");
   }
